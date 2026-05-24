@@ -8,4 +8,5 @@ urlpatterns = [
     path('likes/<int:like_id>/respond/', views.RespondLikeView.as_view(), name='respond-like'),
     path('matches/', views.MatchListView.as_view(), name='match-list'),
     path('discover/', views.DiscoverProfilesView.as_view(), name='discover'),
+    path('nearby/', views.NearbyView.as_view(), name='nearby'),
 ]

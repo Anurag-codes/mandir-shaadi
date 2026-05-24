@@ -1,3 +1,5 @@
+import math
+
 from django.db import models as django_models
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
@@ -7,6 +9,16 @@ from drf_spectacular.utils import extend_schema
 
 from .models import Like, Match
 from .serializers import LikeSerializer, MatchSerializer
+
+
+def haversine(lat1, lon1, lat2, lon2):
+    """Return great-circle distance in km between two (lat, lng) points."""
+    R = 6371.0
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return 2 * R * math.asin(math.sqrt(a))
 
 
 class SendLikeView(APIView):
@@ -174,4 +186,73 @@ class DiscoverProfilesView(APIView):
         paginator.page_size = 20
         result_page = paginator.paginate_queryset(queryset, request)
         serializer = ProfileListSerializer(result_page, many=True, context={'request': request})
+        return paginator.get_paginated_response(serializer.data)
+
+
+class NearbyView(APIView):
+    """
+    Return profiles sorted by proximity to the caller's current location.
+
+    Query params:
+      lat      float  required  Caller's latitude
+      lng      float  required  Caller's longitude
+      radius   float  optional  Max distance in km (default 50)
+
+    Profiles with no location data are excluded.
+    Unlike /discover/, already-liked profiles ARE included so you can
+    connect with someone you meet in person even after a previous like.
+    """
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        summary='Discover nearby profiles sorted by distance',
+        tags=['Matching'],
+    )
+    def get(self, request):
+        from apps.profiles.models import Profile
+        from apps.profiles.serializers import NearbyProfileSerializer
+
+        try:
+            my_lat = float(request.GET['lat'])
+            my_lng = float(request.GET['lng'])
+        except (KeyError, TypeError, ValueError):
+            return Response(
+                {'detail': 'lat and lng query params are required.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if not (-90 <= my_lat <= 90) or not (-180 <= my_lng <= 180):
+            return Response({'detail': 'Coordinates out of valid range.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            radius = float(request.GET.get('radius', 50))
+        except (TypeError, ValueError):
+            radius = 50.0
+
+        queryset = Profile.objects.filter(
+            is_visible=True,
+            is_complete=True,
+        ).exclude(user=request.user).select_related('user').prefetch_related('photos')
+
+        nearby = []
+        for profile in queryset:
+            # Prefer live GPS; fall back to stored address coordinates
+            p_lat = profile.live_lat if profile.live_lat is not None else profile.latitude
+            p_lng = profile.live_lng if profile.live_lng is not None else profile.longitude
+
+            if p_lat is None or p_lng is None:
+                continue
+
+            dist = haversine(my_lat, my_lng, p_lat, p_lng)
+            if dist <= radius:
+                profile.distance_km = round(dist, 1)
+                nearby.append(profile)
+
+        nearby.sort(key=lambda p: p.distance_km)
+
+        from rest_framework.pagination import PageNumberPagination
+        paginator = PageNumberPagination()
+        paginator.page_size = 20
+        result_page = paginator.paginate_queryset(nearby, request)
+        serializer = NearbyProfileSerializer(result_page, many=True, context={'request': request})
         return paginator.get_paginated_response(serializer.data)

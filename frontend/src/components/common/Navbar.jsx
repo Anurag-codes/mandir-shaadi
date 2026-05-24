@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-import { Heart, Search, MessageCircle, User, LogOut, Home, Star } from 'lucide-react'
+import { Heart, Search, MessageCircle, User, LogOut, Home, Star, Navigation } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { selectUser } from '../../store/authSlice'
 import { selectConversations } from '../../store/chatSlice'
@@ -19,6 +19,7 @@ export default function Navbar() {
   const navItems = [
     { path: '/dashboard', icon: Home, label: 'Home' },
     { path: '/discover', icon: Search, label: 'Discover' },
+    { path: '/nearby', icon: Navigation, label: 'Nearby' },
     { path: '/likes', icon: Heart, label: 'Likes', badge: pendingLikes },
     { path: '/matches', icon: Star, label: 'Matches' },
     { path: '/chat', icon: MessageCircle, label: 'Chat', badge: totalUnread },

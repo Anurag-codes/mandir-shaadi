@@ -2,6 +2,8 @@ import api from './api'
 
 export const profileService = {
   getMyProfile: () => api.get('/profiles/me/'),
+  updateLocation: (latitude, longitude) =>
+    api.post('/profiles/location/', { latitude, longitude }),
   createProfile: (data) => {
     const formData = toFormData(data)
     return api.post('/profiles/me/', formData, {

@@ -1,0 +1,12 @@
+[Unit]
+Description=gunicorn daemon for dotdevz
+After=network.target
+
+[Service]
+User=quickrpe
+Group=www-data
+WorkingDirectory=/home/quickrpe/dotdevz
+ExecStart=/home/quickrpe/dotdevz/dotdenv/bin/gunicorn --workers 2 --bind unix:/home/quickrpe/dotdevz/dotdevz.sock dotdevz.wsgi:application
+
+[Install]
+WantedBy=multi-user.target

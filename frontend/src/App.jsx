@@ -13,6 +13,7 @@ import Discover from './pages/Discover'
 import Matches from './pages/Matches'
 import Likes from './pages/Likes'
 import ChatPage from './pages/Chat'
+import Nearby from './pages/Nearby'
 
 // Components
 import ProtectedRoute from './components/common/ProtectedRoute'
@@ -34,6 +35,7 @@ function App() {
           <Route path="/discover" element={<Discover />} />
           <Route path="/matches" element={<Matches />} />
           <Route path="/likes" element={<Likes />} />
+          <Route path="/nearby" element={<Nearby />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/chat/:conversationId" element={<ChatPage />} />
         </Route>

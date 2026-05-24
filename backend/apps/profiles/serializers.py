@@ -89,3 +89,11 @@ class ProfileUpdateSerializer(serializers.ModelSerializer):
         instance.save()
         instance.check_profile_complete()
         return instance
+
+
+class NearbyProfileSerializer(ProfileListSerializer):
+    """ProfileListSerializer extended with a dynamic distance_km field."""
+    distance_km = serializers.FloatField(read_only=True, allow_null=True)
+
+    class Meta(ProfileListSerializer.Meta):
+        fields = ProfileListSerializer.Meta.fields + ['distance_km']

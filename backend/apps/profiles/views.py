@@ -1,11 +1,12 @@
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from rest_framework import generics, status, filters
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema, OpenApiParameter
+from drf_spectacular.utils import extend_schema
 
 from .models import Profile, ProfilePhoto
 from .serializers import ProfileSerializer, ProfileListSerializer, ProfilePhotoSerializer, ProfileUpdateSerializer
@@ -148,3 +149,41 @@ class SetPrimaryPhotoView(APIView):
         photo.profile.profile_photo = photo.image
         photo.profile.save(update_fields=['profile_photo'])
         return Response({'detail': 'Primary photo updated.'})
+
+
+class UpdateLocationView(APIView):
+    """Update the current user's live GPS location."""
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        summary='Update live GPS location',
+        tags=['Profiles'],
+        request={'application/json': {
+            'type': 'object',
+            'properties': {
+                'latitude': {'type': 'number'},
+                'longitude': {'type': 'number'},
+            },
+            'required': ['latitude', 'longitude'],
+        }},
+    )
+    def post(self, request):
+        try:
+            profile = request.user.profile
+        except Profile.DoesNotExist:
+            return Response({'detail': 'Profile not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            lat = float(request.data['latitude'])
+            lng = float(request.data['longitude'])
+        except (KeyError, TypeError, ValueError):
+            return Response({'detail': 'latitude and longitude are required numbers.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not (-90 <= lat <= 90) or not (-180 <= lng <= 180):
+            return Response({'detail': 'Coordinates out of valid range.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        profile.live_lat = lat
+        profile.live_lng = lng
+        profile.live_location_updated_at = timezone.now()
+        profile.save(update_fields=['live_lat', 'live_lng', 'live_location_updated_at'])
+        return Response({'detail': 'Location updated.', 'latitude': lat, 'longitude': lng})

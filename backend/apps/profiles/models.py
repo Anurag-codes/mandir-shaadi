@@ -107,6 +107,13 @@ class Profile(models.Model):
     state = models.CharField(max_length=100)
     country = models.CharField(max_length=100, default='India')
 
+    # Coordinates — stored (geocoded from address) and live GPS
+    latitude = models.FloatField(null=True, blank=True, help_text='Address-based latitude')
+    longitude = models.FloatField(null=True, blank=True, help_text='Address-based longitude')
+    live_lat = models.FloatField(null=True, blank=True, help_text='Live GPS latitude')
+    live_lng = models.FloatField(null=True, blank=True, help_text='Live GPS longitude')
+    live_location_updated_at = models.DateTimeField(null=True, blank=True)
+
     # Education & Career
     education = models.CharField(max_length=20, choices=EDUCATION_CHOICES)
     college = models.CharField(max_length=200, blank=True)
