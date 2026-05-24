@@ -1,5 +1,5 @@
 # /etc/nginx/sites-available/shaadi
-# Domain: shaadi.dotdevz.com
+# Domain: dating.dotdevz.com
 
 upstream shaadi_daphne {
     server 127.0.0.1:8000 fail_timeout=0;
@@ -7,7 +7,7 @@ upstream shaadi_daphne {
 
 server {
     listen 80;
-    server_name shaadi.dotdevz.com;
+    server_name dating.dotdevz.com;
 
     # Redirect HTTP → HTTPS (uncomment after SSL is set up)
     # return 301 https://$host$request_uri;
@@ -89,10 +89,10 @@ server {
 # ── HTTPS block (uncomment after certbot sets up SSL) ──────────────────────
 # server {
 #     listen 443 ssl http2;
-#     server_name shaadi.dotdevz.com;
+#     server_name dating.dotdevz.com;
 #
-#     ssl_certificate     /etc/letsencrypt/live/shaadi.dotdevz.com/fullchain.pem;
-#     ssl_certificate_key /etc/letsencrypt/live/shaadi.dotdevz.com/privkey.pem;
+#     ssl_certificate     /etc/letsencrypt/live/dating.dotdevz.com/fullchain.pem;
+#     ssl_certificate_key /etc/letsencrypt/live/dating.dotdevz.com/privkey.pem;
 #     include /etc/letsencrypt/options-ssl-nginx.conf;
 #     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 #

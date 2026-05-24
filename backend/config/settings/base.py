@@ -75,7 +75,7 @@ ASGI_APPLICATION = 'config.asgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('DB_NAME', default='shaadi_db'),
+        'NAME': config('DB_NAME', default='dating_db'),
         'USER': config('DB_USER', default='shaadi_user'),
         'PASSWORD': config('DB_PASSWORD', default='shaadi_password'),
         'HOST': config('DB_HOST', default='localhost'),

@@ -55,7 +55,7 @@ cp .env.example .env
 # Create PostgreSQL database
 # psql -U postgres
 # CREATE USER shaadi_user WITH PASSWORD 'shaadi_password';
-# CREATE DATABASE shaadi_db OWNER shaadi_user;
+# CREATE DATABASE dating_db OWNER shaadi_user;
 
 # Run migrations
 python manage.py migrate
@@ -114,7 +114,7 @@ DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 
 # Database
-DB_NAME=shaadi_db
+DB_NAME=dating_db
 DB_USER=shaadi_user
 DB_PASSWORD=shaadi_password
 DB_HOST=localhost
